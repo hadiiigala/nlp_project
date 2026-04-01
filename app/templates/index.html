@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Genre Classifier</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-content">
+                <div class="nav-brand">
+                    <i class="fas fa-film"></i>
+                    <span>Movie Genre AI</span>
+                </div>
+                <div class="nav-actions">
+                    <button class="nav-btn" id="examples-btn">
+                        <i class="fas fa-lightbulb"></i>
+                        Examples
+                    </button>
+                    <button class="nav-btn" id="history-btn">
+                        <i class="fas fa-history"></i>
+                        History
+                    </button>
+                    <button class="nav-btn" id="info-btn">
+                        <i class="fas fa-info-circle"></i>
+                        About
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Hero Section -->
+            <section class="hero-section">
+                <div class="hero-content">
+                    <h1 class="hero-title">
+                        <span class="gradient-text">AI-Powered</span>
+                        Movie Genre Classification
+                    </h1>
+                    <p class="hero-subtitle">
+                        Discover the genre of any movie using advanced Natural Language Processing techniques. 
+                        Simply describe the plot and let our AI analyze it for you.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Input Section -->
+            <section class="input-section">
+                <div class="input-container">
+                    <div class="input-header">
+                        <h2>Movie Description</h2>
+                        <div class="char-counter">
+                            <span id="char-count">0</span>/500
+                        </div>
+                    </div>
+                    <div class="textarea-wrapper">
+                        <textarea 
+                            id="description" 
+                            placeholder="Describe the movie plot, characters, setting, or themes..."
+                            maxlength="500"
+                        ></textarea>
+                        <div class="textarea-footer">
+                            <div class="suggestions" id="suggestions"></div>
+                            <button class="clear-btn" id="clear-btn" style="display: none;">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button class="predict-btn" id="predict-btn">
+                        <span class="btn-text">Analyze Genre</span>
+                        <i class="fas fa-magic btn-icon"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section" id="results" style="display: none;">
+                <div class="results-header">
+                    <h2>Analysis Results</h2>
+                    <div class="confidence-indicator" id="confidence-indicator">
+                        <span class="confidence-label">Confidence:</span>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" id="confidence-fill"></div>
+                        </div>
+                        <span class="confidence-value" id="confidence-value">0%</span>
+                    </div>
+                </div>
+
+                <!-- Predicted Genres -->
+                <div class="genres-section">
+                    <h3>Predicted Genres</h3>
+                    <div class="genres-container" id="genres-container"></div>
+                </div>
+
+                <!-- Probability Chart -->
+                <div class="chart-section">
+                    <h3>Genre Probabilities</h3>
+                    <div class="chart-container">
+                        <div id="probabilities-chart"></div>
+                    </div>
+                </div>
+
+                <!-- Analysis Details -->
+                <div class="analysis-details">
+                    <div class="detail-tabs">
+                        <button class="tab-btn active" data-tab="preprocessing">
+                            <i class="fas fa-cogs"></i>
+                            Processing Steps
+                        </button>
+                        <button class="tab-btn" data-tab="text-analysis">
+                            <i class="fas fa-search"></i>
+                            Text Analysis
+                        </button>
+                        <button class="tab-btn" data-tab="model-info">
+                            <i class="fas fa-brain"></i>
+                            Model Info
+                        </button>
+                    </div>
+
+                    <div class="tab-content">
+                        <div class="tab-panel active" id="preprocessing-panel">
+                            <div class="steps-container">
+                                <h4>Text Preprocessing Applied</h4>
+                                <div class="steps-list" id="preprocessing-steps"></div>
+                                <div class="preprocessed-text">
+                                    <h4>Processed Text</h4>
+                                    <div class="text-output" id="preprocessed-text"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-panel" id="text-analysis-panel">
+                            <div class="analysis-grid">
+                                <div class="analysis-card">
+                                    <h4>Word Count</h4>
+                                    <div class="metric-value" id="word-count">0</div>
+                                </div>
+                                <div class="analysis-card">
+                                    <h4>Sentiment</h4>
+                                    <div class="metric-value" id="sentiment">Neutral</div>
+                                </div>
+                                <div class="analysis-card">
+                                    <h4>Complexity</h4>
+                                    <div class="metric-value" id="complexity">Medium</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-panel" id="model-info-panel">
+                            <div class="model-stats" id="model-stats">
+                                <div class="stat-item">
+                                    <span class="stat-label">Model Type:</span>
+                                    <span class="stat-value" id="model-type">Loading...</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">Features:</span>
+                                    <span class="stat-value" id="features-count">Loading...</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">Genres:</span>
+                                    <span class="stat-value" id="genres-count">Loading...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Loading State -->
+            <div class="loading-overlay" id="loading" style="display: none;">
+                <div class="loading-content">
+                    <div class="loading-spinner"></div>
+                    <h3>Analyzing Description</h3>
+                    <p id="loading-text">Processing your movie description...</p>
+                    <div class="loading-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Error State -->
+            <div class="error-overlay" id="error" style="display: none;">
+                <div class="error-content">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h3>Oops! Something went wrong</h3>
+                    <p id="error-message"></p>
+                    <button class="retry-btn" id="retry-btn">Try Again</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Modals -->
+        <div class="modal" id="examples-modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Example Movie Descriptions</h3>
+                    <button class="modal-close" id="examples-close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="examples-grid" id="examples-grid"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal" id="history-modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Prediction History</h3>
+                    <button class="modal-close" id="history-close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="history-list" id="history-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal" id="info-modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>About This Application</h3>
+                    <button class="modal-close" id="info-close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="info-content">
+                        <p>This application uses advanced Natural Language Processing techniques to classify movie genres based on plot descriptions.</p>
+                        <h4>Features:</h4>
+                        <ul>
+                            <li>Multi-label genre classification</li>
+                            <li>Real-time text preprocessing</li>
+                            <li>Probability-based predictions</li>
+                            <li>Interactive visualizations</li>
+                        </ul>
+                        <h4>Technologies:</h4>
+                        <ul>
+                            <li>TF-IDF Vectorization</li>
+                            <li>Machine Learning Classification</li>
+                            <li>Text Preprocessing Pipeline</li>
+                            <li>Flask Web Framework</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <p>&copy; 2024 Movie Genre AI - Powered by Advanced NLP</p>
+                <div class="footer-links">
+                    <a href="#" class="footer-link">Documentation</a>
+                    <a href="#" class="footer-link">GitHub</a>
+                    <a href="#" class="footer-link">Contact</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+    
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
